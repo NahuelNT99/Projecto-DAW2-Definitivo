@@ -1,0 +1,369 @@
+/* You can add global styles to this file, and also import other style files */
+body {
+  background-color: #f8f9fa; /* Aseguramos fondo general claro */
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #343a40;
+}
+
+/* MEDICAL DASHBOARD LAYOUT */
+.medical-dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+}
+
+.medical-sidebar-wrapper {
+  width: 280px;
+  flex-shrink: 0;
+}
+
+.medical-dashboard-content {
+  flex-grow: 1;
+  min-height: 100vh;
+  transition: all 0.3s ease;
+  width: calc(100% - 280px);
+}
+
+/* SIDEBAR DESKTOP COMPONENT STYLES */
+.sidebar-medical {
+  width: 280px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 1030;
+}
+
+/* Hide sidebar-medical on smaller screens */
+@media (max-width: 991.98px) {
+  .medical-sidebar-wrapper,
+  .sidebar-medical {
+    display: none !important;
+  }
+  .medical-dashboard-content {
+    width: 100%;
+    margin-top: 76px; /* Altura del header mobile */
+  }
+}
+
+/* Hide mobile header on desktop */
+@media (min-width: 992px) {
+  .mobile-header {
+    display: none !important;
+  }
+}
+
+/* SIDEBAR LINKS & MENU */
+.menu-link {
+  color: #6c757d !important;
+  border-radius: 12px;
+  padding: 12px 20px !important;
+  display: flex;
+  align-items: center;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.menu-link i {
+  color: #adb5bd;
+  transition: all 0.25s ease;
+}
+
+.menu-link:hover {
+  background-color: #f8f9fa;
+  color: #212529 !important;
+  transform: translateX(4px);
+}
+
+.menu-link:hover i {
+  color: #0d6efd;
+}
+
+/* Active Menu Route - Azul vibrante */
+.active-menu {
+  background-color: #0d6efd !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(13, 110, 253, 0.25);
+  font-weight: 600;
+}
+
+.active-menu i {
+  color: #ffffff !important;
+}
+
+.active-menu:hover {
+  transform: none;
+  background-color: #0b5ed7 !important;
+}
+
+/* Override inline style of old nav-link.active in navbar.ts if necessary */
+.nav-link.active {
+  border-bottom: none !important;
+}
+
+/* LOGOUT BUTTON */
+.custom-logout-btn {
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  color: #dc3545;
+  transition: all 0.25s ease;
+}
+
+.custom-logout-btn:hover {
+  background-color: #fff0f0;
+  border-color: #ffcccc;
+  color: #c82333;
+}
+
+/* UTILS */
+.letter-spacing-1 {
+  letter-spacing: 1px;
+}
+.tracking-tight {
+/* You can add global styles to this file, and also import other style files */
+body {
+  background-color: #f8f9fa; /* Aseguramos fondo general claro */
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #343a40;
+}
+
+/* MEDICAL DASHBOARD LAYOUT */
+.medical-dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+}
+
+.medical-sidebar-wrapper {
+  width: 280px;
+  flex-shrink: 0;
+}
+
+.medical-dashboard-content {
+  flex-grow: 1;
+  min-height: 100vh;
+  transition: all 0.3s ease;
+  width: calc(100% - 280px);
+}
+
+/* SIDEBAR DESKTOP COMPONENT STYLES */
+.sidebar-medical {
+  width: 280px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 1030;
+}
+
+/* Hide sidebar-medical on smaller screens */
+@media (max-width: 991.98px) {
+  .medical-sidebar-wrapper,
+  .sidebar-medical {
+    display: none !important;
+  }
+  .medical-dashboard-content {
+    width: 100%;
+    margin-top: 76px; /* Altura del header mobile */
+  }
+}
+
+/* Hide mobile header on desktop */
+@media (min-width: 992px) {
+  .mobile-header {
+    display: none !important;
+  }
+}
+
+/* SIDEBAR LINKS & MENU */
+.menu-link {
+  color: #6c757d !important;
+  border-radius: 12px;
+  padding: 12px 20px !important;
+  display: flex;
+  align-items: center;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.menu-link i {
+  color: #adb5bd;
+  transition: all 0.25s ease;
+}
+
+.menu-link:hover {
+  background-color: #f8f9fa;
+  color: #212529 !important;
+  transform: translateX(4px);
+}
+
+.menu-link:hover i {
+  color: #0d6efd;
+}
+
+/* Active Menu Route - Azul vibrante */
+.active-menu {
+  background-color: #0d6efd !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(13, 110, 253, 0.25);
+  font-weight: 600;
+}
+
+.active-menu i {
+  color: #ffffff !important;
+}
+
+.active-menu:hover {
+  transform: none;
+  background-color: #0b5ed7 !important;
+}
+
+/* Override inline style of old nav-link.active in navbar.ts if necessary */
+.nav-link.active {
+  border-bottom: none !important;
+}
+
+/* LOGOUT BUTTON */
+.custom-logout-btn {
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  color: #dc3545;
+  transition: all 0.25s ease;
+}
+
+.custom-logout-btn:hover {
+  background-color: #fff0f0;
+  border-color: #ffcccc;
+  color: #c82333;
+}
+
+/* UTILS */
+.letter-spacing-1 {
+  letter-spacing: 1px;
+}
+.tracking-tight {
+  letter-spacing: -0.5px;
+}
+.fade-in-up {
+  animation: fadeInUp 0.5s ease-out forwards;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* AUTH SPLIT LAYOUT */
+.login-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.login-left-panel {
+  flex: 0 0 40%; /* Ocupa el 40% estricto */
+  background-color: #0d6efd; /* Azul primario */
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-right-panel {
+  flex: 1; /* Ocupa el 60% restante */
+  background-color: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.form-wrapper {
+  width: 100%;
+  max-width: 400px;
+  padding: 2rem;
+}
+
+@media (max-width: 991.98px) {
+  .login-container {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+  .login-left-panel {
+    display: none; /* Hide motivational panel on mobile to save space */
+  }
+  .login-right-panel {
+    flex: none;
+    width: 100%;
+    min-height: 100vh;
+  }
+}
+
+/* AUTH INPUTS */
+.auth-input {
+  border: none;
+  border-bottom: 2px solid #e9ecef;
+  border-radius: 0;
+  padding: 10px 0;
+  background-color: transparent;
+  box-shadow: none !important;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.auth-input:focus {
+  border-bottom-color: #0d6efd;
+  background-color: transparent;
+}
+
+/* AUTH SUBMIT BUTTON */
+.auth-submit-btn {
+  padding: 14px 20px;
+  font-size: 1.1rem;
+  border: none;
+  background-color: #0d6efd;
+  box-shadow: 0 8px 20px rgba(13, 110, 253, 0.3);
+  transition: all 0.3s ease;
+}
+
+.auth-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(13, 110, 253, 0.4);
+  background-color: #0b5ed7;
+}
+
+.auth-submit-btn:disabled {
+  background-color: #6ea8fe;
+  transform: none;
+  box-shadow: none;
+}
+
+/* CUSTOM DOC CARD AND TABLE STYLES */
+.doc-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important;
+}
+
+.doc-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.06) !important;
+}
+
+.custom-modern-table tbody tr {
+  transition: all 0.2s ease;
+}
+
+.custom-modern-table tbody tr:hover {
+  background-color: #f8f9fa;
+}

@@ -1,0 +1,28 @@
+<div class="split-layout">
+  <div class="split-left">
+    <div class="brand-content">
+      <h1>💙 Equilibra</h1>
+      <p>Gestiona tus citas médicas y accede a tu historial de salud de forma rápida, segura y moderna.</p>
+    </div>
+  </div>
+  <div class="split-right">
+    <div class="form-box">
+      <h2>Iniciar Sesión</h2>
+      <p class="subtitle">Ingresa tus credenciales para continuar</p>
+      
+      <form (ngSubmit)="onSubmit()">
+        <label>Usuario</label>
+        <input type="text" name="username" [(ngModel)]="credentials.username" placeholder="Ingresa tu usuario">
+
+        <label>Contraseña</label>
+        <input type="password" name="password" [(ngModel)]="credentials.password" placeholder="Ingresa tu contraseña">
+
+        <button type="submit">Iniciar Sesión</button>
+        
+        <div style="text-align: center; margin-top: 15px;">
+          <a routerLink="/auth/register" style="color: #0d6efd; text-decoration: none; font-weight: bold;">¿No tienes cuenta? Regístrate aquí</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

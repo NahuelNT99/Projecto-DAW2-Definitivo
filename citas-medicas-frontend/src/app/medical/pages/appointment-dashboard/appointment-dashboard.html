@@ -1,0 +1,140 @@
+<div class="container-fluid mt-3">
+  <!-- Cabecera -->
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+      <h3 class="fw-bolder text-dark mb-1 tracking-tight">Gestión de Citas</h3>
+      <p class="text-muted mb-0 fs-7">
+        Citas médicas de <span class="fw-bold text-primary">{{ username || 'Usuario' }}</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-4 fade-in-up">
+    <!-- COLUMNA IZQUIERDA: AGENDAR CITA -->
+    <div class="col-lg-4 mb-4">
+      <div class="card shadow-sm border-0 rounded-4 bg-white h-100">
+        <div class="card-body p-4 p-md-5">
+          <div class="d-flex align-items-center mb-4">
+            <div class="bg-primary bg-opacity-10 text-primary rounded-3 d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px;">
+              <i class="bi bi-calendar-plus fs-5"></i>
+            </div>
+            <h5 class="fw-bold mb-0 text-dark tracking-tight">Agendar Nueva Cita</h5>
+          </div>
+          
+          <form [formGroup]="appointmentForm" (ngSubmit)="onSubmit()">
+            
+            <div class="mb-4">
+              <label class="form-label text-muted fw-semibold small text-uppercase letter-spacing-1">Seleccionar Doctor</label>
+              <select class="form-select bg-light border-0 rounded-3 p-3 shadow-none" formControlName="doctorId">
+                <option value="" disabled>Seleccione un especialista</option>
+                <option *ngFor="let doctor of doctors" [value]="doctor.id">
+                  {{ doctor.name }} - {{ doctor.specialty }}
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label text-muted fw-semibold small text-uppercase letter-spacing-1">Fecha</label>
+              <input type="date" class="form-control bg-light border-0 rounded-3 p-3 shadow-none" formControlName="appointmentDate">
+            </div>
+
+            <div class="mb-5">
+              <label class="form-label text-muted fw-semibold small text-uppercase letter-spacing-1">Hora</label>
+              <input type="time" class="form-control bg-light border-0 rounded-3 p-3 shadow-none" formControlName="appointmentTime">
+              <small class="text-muted mt-2 d-block fs-7">Asegúrate de revisar la disponibilidad del doctor.</small>
+            </div>
+
+            <button type="submit" 
+                    class="btn btn-primary w-100 fw-bold rounded-pill p-3 shadow-sm d-flex justify-content-center align-items-center" 
+                    [disabled]="appointmentForm.invalid || isLoading">
+              <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+              {{ isLoading ? 'Procesando...' : 'Confirmar Cita' }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: HISTORIAL DE CITAS -->
+    <div class="col-lg-8 mb-4">
+      <div class="card shadow-sm border-0 rounded-4 bg-white h-100">
+        <div class="card-header bg-transparent border-0 px-4 pt-4 pb-0 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 text-dark fw-bold tracking-tight">Mis Citas Agendadas</h5>
+          <button (click)="loadAppointments()" class="btn btn-light text-primary rounded-circle shadow-sm" [disabled]="isLoading" style="width: 40px; height: 40px;" title="Actualizar">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </div>
+        <div class="card-body p-4">
+          <div class="d-flex gap-2 mb-3">
+            <button class="btn btn-tab" [class.active]="activeTab === 'CONFIRMED'" (click)="changeTab('CONFIRMED')">Citas Activas</button>
+            <button class="btn btn-tab" [class.active]="activeTab === 'CANCELLED'" (click)="changeTab('CANCELLED')">Historial Cancelado</button>
+          </div>
+          <div class="table-scroll-container">
+            <div class="table-responsive">
+            <table class="table table-borderless align-middle mb-0 custom-modern-table">
+              <thead>
+                <tr>
+                  <th class="text-muted fw-semibold small text-uppercase letter-spacing-1 pb-3">Doctor</th>
+                  <th class="text-muted fw-semibold small text-uppercase letter-spacing-1 pb-3">Fecha y Hora</th>
+                  <th class="text-muted fw-semibold small text-uppercase letter-spacing-1 pb-3">Estado</th>
+                  <th class="text-end text-muted fw-semibold small text-uppercase letter-spacing-1 pb-3">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="filteredAppointments.length === 0">
+                  <td colspan="4" class="text-center py-5">
+                    <div class="text-muted">
+                      <i class="bi bi-calendar-x fs-1 opacity-25 d-block mb-3"></i>
+                      No tienes citas en este estado.
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngFor="let appt of filteredAppointments" class="border-bottom border-light">
+                  <td class="py-3">
+                    <div class="d-flex align-items-center">
+                      <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                        <i class="bi bi-person"></i>
+                      </div>
+                      <div>
+                        <div class="fw-bold text-dark">{{ getDoctorName(appt.doctorId) }}</div>
+                        <small class="text-muted fs-7">ID Doctor: {{ appt.doctorId }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3">
+                    <div class="d-flex align-items-center text-dark fw-medium">
+                      <i class="bi bi-calendar2-day me-2 text-primary opacity-50"></i>
+                      {{ appt.appointmentDate }}
+                      <i class="bi bi-clock ms-3 me-1 text-primary opacity-50"></i>
+                      {{ appt.appointmentTime }}
+                    </div>
+                  </td>
+                  <td class="py-3">
+                    <span class="badge rounded-pill fw-semibold" 
+                          [ngClass]="appt.status === 'CONFIRMED' ? 'bg-success bg-opacity-10 text-success border border-success border-opacity-25' : 'bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25'"
+                          style="padding: 0.5em 0.85em;">
+                      <i class="bi me-1" [ngClass]="appt.status === 'CONFIRMED' ? 'bi-check-circle' : 'bi-x-circle'"></i>
+                      {{ appt.status }}
+                    </span>
+                  </td>
+                  <td class="text-end py-3">
+                    <button *ngIf="appt.status === 'CONFIRMED'" 
+                            (click)="cancelAppointment(appt.id!)" 
+                            class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-medium"
+                            title="Cancelar cita">
+                      Cancelar
+                    </button>
+                    <span *ngIf="appt.status !== 'CONFIRMED'" class="text-muted fs-7 fst-italic">
+                      Sin acciones
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

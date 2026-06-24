@@ -1,0 +1,23 @@
+<!-- Layout para usuarios no autenticados (Login, Register - Split Screen) -->
+<ng-container *ngIf="!authService.isAuthenticated()">
+  <router-outlet></router-outlet>
+</ng-container>
+
+<!-- Layout principal del Dashboard (Autenticado) -->
+<div *ngIf="authService.isAuthenticated()" class="medical-dashboard-container">
+  
+  <!-- Sidebar Container -->
+  <div class="medical-sidebar-wrapper">
+    <app-navbar></app-navbar>
+  </div>
+
+  <!-- Contenido Principal -->
+  <main class="medical-dashboard-content">
+    <div class="container-fluid py-4 px-lg-5">
+      <div class="fade-in-up">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </main>
+  
+</div>

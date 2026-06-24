@@ -1,0 +1,64 @@
+.card {
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.table thead th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+  border-bottom: none;
+}
+
+.table tbody td {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.table-scroll-container {
+  max-height: 400px;
+  overflow-y: auto;
+  margin-top: 1rem;
+}
+
+/* Scrollbar moderno para WebKit */
+.table-scroll-container::-webkit-scrollbar {
+  width: 8px;
+}
+.table-scroll-container::-webkit-scrollbar-track {
+  background: #f1f1f1; 
+  border-radius: 8px;
+}
+.table-scroll-container::-webkit-scrollbar-thumb {
+  background: #c1c1c1; 
+  border-radius: 8px;
+}
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8; 
+}
+
+/* Estilos de pestañas (Tabs) */
+.btn-tab {
+  background-color: #f1f5f9;
+  color: #64748b;
+  border-radius: 8px;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border: none;
+  transition: all 0.3s ease;
+}
+.btn-tab:hover {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+.btn-tab.active {
+  background-color: #0d6efd; /* Azul primario (Bootstrap primary) */
+  color: #ffffff;
+  box-shadow: 0 4px 6px -1px rgba(13, 110, 253, 0.2);
+}

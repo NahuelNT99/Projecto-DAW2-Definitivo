@@ -1,0 +1,36 @@
+<div class="split-layout">
+  <div class="split-left">
+    <div class="brand-content">
+      <h1>💙 Equilibra</h1>
+      <p>Regístrate ahora y comienza a disfrutar de un nuevo estándar en atención médica y gestión de salud.</p>
+    </div>
+  </div>
+  <div class="split-right">
+    <div class="form-box">
+      <h2>Crear Nueva Cuenta</h2>
+      <p class="subtitle">Completa tus datos para registrarte</p>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <label>Usuario</label>
+        <input type="text" formControlName="username" placeholder="Mínimo 4 caracteres">
+
+        <label>Contraseña</label>
+        <input type="password" formControlName="password" placeholder="Mínimo 6 caracteres">
+
+        <label>Rol en la Clínica</label>
+        <select formControlName="role">
+          <option value="" disabled selected>Selecciona tu rol</option>
+          <option value="PATIENT">Paciente</option>
+          <option value="DOCTOR">Doctor</option>
+          <option value="ADMIN">Administrador</option>
+        </select>
+
+        <button type="submit" [disabled]="registerForm.invalid">Registrarse</button>
+
+        <div style="text-align: center; margin-top: 15px;">
+          <a routerLink="/auth/login" style="color: #0d6efd; text-decoration: none; font-weight: bold;">¿Ya tienes cuenta? Inicia sesión</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
