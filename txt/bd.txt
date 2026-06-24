@@ -1,0 +1,50 @@
+bd
+
+-- Base de datos para Autenticación
+CREATE DATABASE auth_db;
+GO
+USE auth_db;
+CREATE TABLE users (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL -- 'PATIENT', 'DOCTOR', 'ADMIN'
+);
+
+-- Base de datos para Gestión Médica
+CREATE DATABASE medical_db;
+GO
+USE medical_db;
+CREATE TABLE doctors (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    specialty VARCHAR(100) NOT NULL,
+    schedule_info VARCHAR(255) -- Ej: "Lunes a Viernes 9:00-17:00"
+);
+
+-- Base de datos para Citas
+CREATE DATABASE appointment_db;
+GO
+USE appointment_db;
+CREATE TABLE appointments (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    patient_id BIGINT NOT NULL,
+    doctor_id BIGINT NOT NULL,
+    appointment_date DATETIME2 NOT NULL,
+    status VARCHAR(20) NOT NULL -- 'PENDING', 'CONFIRMED', 'CANCELLED'
+);
+
+
+select * from users;
+select * from doctors;
+select * from appointments;
+
+
+USE medical_db;
+GO
+
+INSERT INTO doctors (name, specialty, schedule_info) VALUES 
+('Dr. Gregory House', 'Diagnóstico Médico', 'Lunes a Jueves, 09:00 - 15:00'),
+('Dra. Meredith Grey', 'Cirugía General', 'Martes a Viernes, 10:00 - 18:00'),
+('Dr. Stephen Strange', 'Neurología', 'Lunes, Miércoles y Viernes, 08:00 - 14:00'),
+('Dra. Allison Cameron', 'Inmunología', 'Lunes a Viernes, 09:00 - 17:00');

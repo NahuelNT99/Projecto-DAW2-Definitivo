@@ -1,0 +1,778 @@
+{
+  "info": {
+    "_postman_id": "be51dd1c-28fc-48e7-8d44-9dff1b232c0d",
+    "name": "Citas Medicas Backend - Eureka Gateway",
+    "description": "Colección de pruebas para el backend de citas médicas con API Gateway, Eureka, Auth, Medical, Appointment y RabbitMQ. Ejecutar con los servicios levantados y baseUrl=http://localhost:8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Verificación",
+      "item": [
+        {
+          "name": "Eureka Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{eurekaUrl}}",
+              "host": [
+                "{{eurekaUrl}}"
+              ]
+            },
+            "description": "Debe abrir el dashboard de Eureka. Revisa que los servicios estén UP."
+          },
+          "response": []
+        },
+        {
+          "name": "RabbitMQ Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rabbitUrl}}",
+              "host": [
+                "{{rabbitUrl}}"
+              ]
+            },
+            "description": "Debe abrir el panel de RabbitMQ. Usuario: guest / Clave: guest."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 - Auth Service",
+      "item": [
+        {
+          "name": "Registrar usuario PATIENT",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const username = `jeremias_${Date.now()}`;",
+                  "pm.collectionVariables.set(\"username\", username);",
+                  "pm.collectionVariables.set(\"password\", \"123456\");",
+                  "pm.collectionVariables.set(\"patientId\", \"1\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "",
+                  "try {",
+                  "    const json = pm.response.json();",
+                  "    const token = json.token || json.jwt || json.accessToken || (json.data && (json.data.token || json.data.accessToken));",
+                  "    if (token) {",
+                  "        pm.collectionVariables.set(\"authToken\", token);",
+                  "        console.log(\"Token guardado en authToken\");",
+                  "    }",
+                  "} catch (e) {",
+                  "    console.log(\"La respuesta no es JSON o no contiene token\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"PATIENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registra un usuario nuevo. Usa username dinámico para evitar error por usuario repetido. Si devuelve token, se guarda en authToken."
+          },
+          "response": []
+        },
+        {
+          "name": "Autenticar usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/authenticate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "authenticate"
+              ]
+            },
+            "description": "Autentica el usuario creado y guarda el token en authToken.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "",
+                  "try {",
+                  "    const json = pm.response.json();",
+                  "    const token = json.token || json.jwt || json.accessToken || (json.data && (json.data.token || json.data.accessToken));",
+                  "    if (token) {",
+                  "        pm.collectionVariables.set(\"authToken\", token);",
+                  "        console.log(\"Token guardado en authToken\");",
+                  "    }",
+                  "} catch (e) {",
+                  "    console.log(\"La respuesta no es JSON o no contiene token\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Medical Service / Doctors",
+      "item": [
+        {
+          "name": "Crear doctor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "disabled": false
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ]
+            },
+            "description": "Crea un doctor y guarda el id en doctorId.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Juan Perez\",\n  \"specialty\": \"Cardiologia\",\n  \"scheduleInfo\": \"Lunes a Viernes 09:00-17:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "",
+                  "try {",
+                  "    const json = pm.response.json();",
+                  "    const doctorId = json.id || json.doctorId || (json.data && (json.data.id || json.data.doctorId));",
+                  "    if (doctorId) {",
+                  "        pm.collectionVariables.set(\"doctorId\", doctorId);",
+                  "        console.log(\"doctorId guardado:\", doctorId);",
+                  "    }",
+                  "} catch (e) {",
+                  "    console.log(\"No se pudo guardar doctorId\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar doctores",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "disabled": false
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ]
+            },
+            "description": "Lista todos los doctores registrados."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "",
+                  "try {",
+                  "    const json = pm.response.json();",
+                  "    pm.test(\"Respuesta JSON recibida\", function () {",
+                  "        pm.expect(json).to.not.be.undefined;",
+                  "    });",
+                  "} catch (e) {",
+                  "    console.log(\"La respuesta no es JSON\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar doctor por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "disabled": false
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/{{doctorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "{{doctorId}}"
+              ]
+            },
+            "description": "Busca el doctor usando doctorId guardado."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar doctor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "disabled": false
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/{{doctorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "{{doctorId}}"
+              ]
+            },
+            "description": "Actualiza el doctor creado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Juan Perez Actualizado\",\n  \"specialty\": \"Medicina General\",\n  \"scheduleInfo\": \"Lunes a Sabado 08:00-14:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Appointment Service / Citas",
+      "item": [
+        {
+          "name": "Crear cita",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "disabled": false
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ]
+            },
+            "description": "Crea una cita. Appointment consulta medical-service por Feign y envía evento a RabbitMQ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"appointmentDate\": \"2026-06-10 10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "",
+                  "try {",
+                  "    const json = pm.response.json();",
+                  "    const appointmentId = json.id || json.appointmentId || (json.data && (json.data.id || json.data.appointmentId));",
+                  "    if (appointmentId) {",
+                  "        pm.collectionVariables.set(\"appointmentId\", appointmentId);",
+                  "        console.log(\"appointmentId guardado:\", appointmentId);",
+                  "    }",
+                  "} catch (e) {",
+                  "    console.log(\"No se pudo guardar appointmentId\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar citas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "disabled": false
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ]
+            },
+            "description": "Lista todas las citas."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "",
+                  "try {",
+                  "    const json = pm.response.json();",
+                  "    pm.test(\"Respuesta JSON recibida\", function () {",
+                  "        pm.expect(json).to.not.be.undefined;",
+                  "    });",
+                  "} catch (e) {",
+                  "    console.log(\"La respuesta no es JSON\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar citas por paciente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "disabled": false
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/patient/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "patient",
+                "{{patientId}}"
+              ]
+            },
+            "description": "Lista citas del paciente."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "",
+                  "try {",
+                  "    const json = pm.response.json();",
+                  "    pm.test(\"Respuesta JSON recibida\", function () {",
+                  "        pm.expect(json).to.not.be.undefined;",
+                  "    });",
+                  "} catch (e) {",
+                  "    console.log(\"La respuesta no es JSON\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar citas por doctor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "disabled": false
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/doctor/{{doctorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "doctor",
+                "{{doctorId}}"
+              ]
+            },
+            "description": "Lista citas del doctor."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "",
+                  "try {",
+                  "    const json = pm.response.json();",
+                  "    pm.test(\"Respuesta JSON recibida\", function () {",
+                  "        pm.expect(json).to.not.be.undefined;",
+                  "    });",
+                  "} catch (e) {",
+                  "    console.log(\"La respuesta no es JSON\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar cita",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "disabled": false
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "{{appointmentId}}",
+                "cancel"
+              ]
+            },
+            "description": "Cancela la cita creada y debería cambiar el estado a CANCELLED."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "",
+                  "try {",
+                  "    const json = pm.response.json();",
+                  "    if (json.status) {",
+                  "        pm.test(\"Estado CANCELLED\", function () {",
+                  "            pm.expect(json.status).to.eql(\"CANCELLED\");",
+                  "        });",
+                  "    }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Limpieza opcional",
+      "item": [
+        {
+          "name": "Eliminar doctor creado",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "disabled": false
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/{{doctorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "{{doctorId}}"
+              ]
+            },
+            "description": "Opcional. Ejecutar al final si quieres eliminar el doctor de prueba."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 2xx\", function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Variables por defecto para toda la colección.",
+          "if (!pm.collectionVariables.get(\"baseUrl\")) pm.collectionVariables.set(\"baseUrl\", \"http://localhost:8080\");",
+          "if (!pm.collectionVariables.get(\"eurekaUrl\")) pm.collectionVariables.set(\"eurekaUrl\", \"http://localhost:8761\");",
+          "if (!pm.collectionVariables.get(\"rabbitUrl\")) pm.collectionVariables.set(\"rabbitUrl\", \"http://localhost:15672\");",
+          "if (!pm.collectionVariables.get(\"patientId\")) pm.collectionVariables.set(\"patientId\", \"1\");"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "eurekaUrl",
+      "value": "http://localhost:8761",
+      "type": "string"
+    },
+    {
+      "key": "rabbitUrl",
+      "value": "http://localhost:15672",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "jeremias_demo",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "123456",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "patientId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "doctorId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "appointmentId",
+      "value": "1",
+      "type": "string"
+    }
+  ]
+}
